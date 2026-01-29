@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ระบบเซนเซอร์ดูแลสวน</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #a8e063, #56ab2f);
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: #2e7d32;
+    }
+
+    p {
+      font-size: 18px;
+      margin: 10px 0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .on {
+      background-color: #4caf50;
+    }
+
+    .off {
+      background-color: #f44336;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    footer {
+      text-align: center;
+      color: white;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🌱 ระบบเซนเซอร์ดูแลสวน</h1>
+
+    <div class="card">
+      <h2>📊 ข้อมูลเซนเซอร์</h2>
+      <p>🌡 อุณหภูมิ : <span id="temp">--</span> °C</p>
+      <p>📏 ระยะ : <span id="distance">--</span> cm</p>
+      <p>💧 ความชื้นดิน : <span id="soil">--</span> %</p>
+    </div>
+
+    <div class="card">
+      <h2>🔔 บัสเซอร์</h2>
+      <p id="buzzerStatus">กำลังตรวจสอบ...</p>
+
+      <div class="btn-group">
+        <button class="on" onclick="setBuzzer(1)">เปิดบัสเซอร์</button>
+        <button class="off" onclick="setBuzzer(0)">ปิดบัสเซอร์</button>
+      </div>
+    </div>
+
+    <footer>
+      ระบบเซนเซอร์ดูแลสวน | ESP8266 + Firebase
+    </footer>
+  </div>
+
+  <script>
+    // ===== Firebase Config =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyCKjRcHVMlXh7cU0Pc3IdusyvNHQVlv888",
+      databaseURL: "https://pitchapa1-default-rtdb.firebaseio.com/"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ===== Read Sensor =====
+    db.ref("sensor").on("value", (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+
+      document.getElementById("temp").innerText = data.temperature ?? "--";
+      document.getElementById("distance").innerText = data.distance ?? "--";
+      document.getElementById("soil").innerText = data.soil ?? "--";
+    });
+
+    // ===== Buzzer Status =====
+    const buzzerStatus = document.getElementById("buzzerStatus");
+
+    db.ref("buzzer").on("value", (snapshot) => {
+      const value = snapshot.val();
+      if (value === 1) {
+        buzzerStatus.innerText = "🟢 บัสเซอร์กำลังทำงาน";
+        buzzerStatus.style.color = "green";
+      } else {
+        buzzerStatus.innerText = "🔴 บัสเซอร์ไม่ทำงาน";
+        buzzerStatus.style.color = "red";
+      }
+    });
+
+    // ===== Control Buzzer =====
+    function setBuzzer(value) {
+      db.ref("buzzer").set(value);
+    }
+  </script>
+</body>
+</html>
